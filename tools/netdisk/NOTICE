@@ -7,6 +7,8 @@ https://github.com/huaotem-bot/GeZi-downloader, consulted 2026-12-16:
 - src/GeZi.Providers/Aliyun/AliyunClient.cs
 - src/GeZi.Providers/Xunlei/XunleiClient.cs
 - src/GeZi.Core/Support/PanClientProfile.cs
+- src/GeZi.Providers/Qr/LoginQrService.cs
+- src/GeZi.Core/Support/QuarkConstants.cs
 
 This is a Python server implementation, not the Windows application or a claim
 of equivalent provider coverage. Windows login, transfer, signature generation,

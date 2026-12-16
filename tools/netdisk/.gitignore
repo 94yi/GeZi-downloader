@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 config.json
 credentials*.json
+*.cred
+*-login.png

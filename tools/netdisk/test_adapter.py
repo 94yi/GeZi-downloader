@@ -74,9 +74,13 @@ async def test_quark_uc_flow(provider, host):
             assert kwargs['body']['fids_token'] == ['secret-file-token']
             return {'data': [{'fid': 'one', 'download_url': 'https://cdn.example.com/file'}]}
         assert method == ('GET' if provider == 'quark' else 'POST')
-        return {'data': {'list': [{'fid': 'one', 'file_name': '文档.pdf', 'file_type': 1,
+        result = {'data': {'list': [{'fid': 'one', 'file_name': '文档.pdf', 'file_type': 1,
                                   'size': 3, 'share_fid_token': 'secret-file-token'}]},
                 'metadata': {'_total': 1}}
+        if provider == 'uc':
+            result = {'data': {'detail_info': result['data']},
+                      'metadata': {'detail_meta': result['metadata']}}
+        return result
     adapter = Adapter({'accounts': {provider: {'cookie': 'secret-cookie'}}}, request)
     result = await adapter.list_share(f'https://{host}/s/abcdef')
     assert result['complete'] is True
@@ -87,6 +91,20 @@ async def test_quark_uc_flow(provider, host):
     with pytest.raises(ShareError, match='file_not_in_listing'):
         await adapter.link(result['reference'], 'other')
     assert all('save' not in c[2] and 'delete' not in c[2] for c in calls)
+
+
+@pytest.mark.asyncio
+async def test_uc_nested_total_requires_next_page():
+    async def request(provider, method, path, **kwargs):
+        if path.endswith('/token'):
+            return {'data': {'stoken': 'token'}}
+        page = kwargs['body']['_page']
+        return {'data': {'detail_info': {'list': [
+            {'fid': str(page), 'file_name': str(page), 'file_type': 1}]}},
+            'metadata': {'detail_meta': {'_total': 2}}}
+    result = await Adapter({}, request).list_share('https://drive.uc.cn/s/abcdef')
+    assert result['total'] == 2
+    assert [item['id'] for item in result['items']] == ['1', '2']
 
 
 @pytest.mark.asyncio

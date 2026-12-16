@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r tools/netdisk/requirements.txt pytest pytest-asyncio
-      - run: python -m pytest tools/netdisk/test_adapter.py -q
+      - run: python -m pytest tools/netdisk/test_adapter.py tools/netdisk/test_quark_login.py -q

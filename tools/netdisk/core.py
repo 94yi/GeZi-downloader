@@ -296,8 +296,13 @@ class Adapter:
                 data = await self.request(provider, 'GET' if provider == 'quark' else 'POST',
                     '/1/clouddrive/share/sharepage/' + ('detail' if provider == 'quark' else 'v2/detail'),
                     query=params, body=params if provider == 'uc' else None)
-                batch = data.get('data', {}).get('list')
-                total = data.get('metadata', {}).get('_total')
+                detail = data.get('data', {})
+                metadata = data.get('metadata', {})
+                if provider == 'uc':
+                    detail = detail.get('detail_info', {})
+                    metadata = metadata.get('detail_meta', {})
+                batch = detail.get('list')
+                total = metadata.get('_total')
                 more = isinstance(batch, list) and len(batch) == 50
                 if type(total) is int:
                     more = len(items) + len(batch or []) < total

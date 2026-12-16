@@ -51,6 +51,23 @@ install -m 600 config.example.json /absolute/private/netdisk.json
 登录态到期后由原登录渠道更新，再重启服务；不会把登录失败当成空目录。
 一份服务配置仅服务一个受信任的使用范围；不同用户必须分开实例与令牌。
 
+### Linux 夸克扫码授权
+
+操作者可运行独立的 `quark_login.py`，由用户在夸克 App 扫码确认。
+该入口不是 MCP 工具，不向聊天模型提供 Cookie；只访问夸克官方登录与只读目录接口。
+
+```sh
+.venv/bin/pip install -r requirements-login.txt
+.venv/bin/python quark_login.py --output /absolute/private/quark-accounts.cred --qr /absolute/private/quark-login.png
+```
+
+二维码生成后显示 `qr_ready`，等待最多 180 秒；未知状态、取消或过期会停止。
+只有账号目录验证成功后才显示 `account_validated_and_encrypted`，不能将二维码生成当成登录成功。
+输出凭据通过 `systemd-creds encrypt --user --name=accounts` 加密，拒绝覆盖已有文件；
+交给同一用户的 systemd 用户服务，以 `LoadCredentialEncrypted=accounts:...` 使用。
+上面的系统级 `User=netdisk` 示例不能直接读取用户级密文。
+二维码文件仅用于本人授权，不提交 Git、不转发他人。账号取链和上线仍需另外验收。
+
 `openlist_config` 指向现有 OpenList 私有配置（键名为 `openlist_url`、
 `openlist_user`、`openlist_pass`、`openlist_pan_path`），不复制、不重写该文件。
 `openlist_mounts` 是别名到挂载根的白名单，如 `{"baidu":"$baidu","quark":"/夸克"}`。
@@ -82,7 +99,7 @@ install -m 600 config.example.json /absolute/private/netdisk.json
 
 测试覆盖四家协议请求、提取码冲突、伪造域名、子目录、分页、目录过期、OpenList 路径边界、
 缺少列表的错误响应、禁止重定向、响应大小上限，以及真实本地 HTTP/MCP 发现与调用。
-线上验收需各家用户有权访问的分享和对应登录态；尚未进行。
+公开分享目录验收见 `VALIDATION.md`；真实账号取链尚未完成。
 
 ## 来源与许可
 
